@@ -55,8 +55,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register API Router
+# Register API Router (available at /api/v1 and root for seamless client compatibility)
 app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, include_in_schema=False)
 
 
 @app.get("/", include_in_schema=False)

@@ -89,6 +89,20 @@ class QdrantService:
                 "mode": "cloud" if settings.QDRANT_URL else "remote",
             }
 
+    def get_collection_vector_size(self, collection_name: str = None) -> Optional[int]:
+        """Returns the configured vector size for an existing collection, or None."""
+        col_name = collection_name or settings.QDRANT_COLLECTION_NAME
+        try:
+            info = self.client.get_collection(col_name)
+            params = info.config.params.vectors
+            if hasattr(params, "size"):
+                return params.size
+            if isinstance(params, dict) and "size" in params:
+                return params["size"]
+        except Exception:
+            return None
+        return None
+
     def ensure_collection(self, collection_name: str = None, vector_size: int = settings.EMBEDDING_DIMENSION):
         """Ensures the specified collection exists in Qdrant with Cosine distance metric without recreating."""
         col_name = collection_name or settings.QDRANT_COLLECTION_NAME
@@ -118,6 +132,13 @@ class QdrantService:
         """Upserts document chunks and corresponding dense vectors into Qdrant."""
         col_name = collection_name or settings.QDRANT_COLLECTION_NAME
         self.ensure_collection(col_name, vector_size=len(embeddings[0]))
+
+        expected_size = self.get_collection_vector_size(col_name)
+        if expected_size and len(embeddings[0]) != expected_size:
+            raise ValueError(
+                f"Vector dimension mismatch: collection '{col_name}' expects {expected_size} dimensions, "
+                f"but received {len(embeddings[0])} dimensions."
+            )
 
         points = []
         for chunk, vector in zip(chunks, embeddings):

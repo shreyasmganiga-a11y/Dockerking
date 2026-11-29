@@ -69,7 +69,8 @@ class RAGService:
         preferred_model = model_name or self.default_model
 
         # 1. Embed query
-        query_vector = embedding_service.embed_query(question, api_key=active_key)
+        target_dim = qdrant_service.get_collection_vector_size(collection_name) or settings.EMBEDDING_DIMENSION
+        query_vector = embedding_service.embed_query(question, api_key=active_key, dimension=target_dim)
 
         # 2. Retrieve top-k similar chunks from Qdrant
         search_results = qdrant_service.search_similar(

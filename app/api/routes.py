@@ -106,8 +106,9 @@ async def upload_documents(
 
     # Generate Embeddings
     try:
+        target_dim = qdrant_service.get_collection_vector_size(target_collection) or settings.EMBEDDING_DIMENSION
         texts = [c.text for c in all_chunks]
-        embeddings = embedding_service.embed_documents(texts, api_key=api_key)
+        embeddings = embedding_service.embed_documents(texts, api_key=api_key, dimension=target_dim)
     except Exception as e:
         logger.error(f"Embedding error: {e}")
         raise HTTPException(
@@ -206,7 +207,8 @@ async def semantic_search(
     target_collection = request.collection_name or settings.QDRANT_COLLECTION_NAME
 
     try:
-        query_vector = embedding_service.embed_query(request.query, api_key=api_key)
+        target_dim = qdrant_service.get_collection_vector_size(target_collection) or settings.EMBEDDING_DIMENSION
+        query_vector = embedding_service.embed_query(request.query, api_key=api_key, dimension=target_dim)
         results = qdrant_service.search_similar(
             query_vector=query_vector,
             limit=request.top_k,

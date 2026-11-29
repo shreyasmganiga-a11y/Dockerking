@@ -101,9 +101,9 @@ Direct Grounded Answer:"""
             HumanMessage(content=user_prompt),
         ]
 
-        # 4. Invoke Gemini with fallback models
+        # 4. Invoke Gemini with fallback models prioritizing 3.8
         candidate_models = [preferred_model.replace("models/", "")]
-        for fallback in ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-3.8-flash"]:
+        for fallback in ["gemini-3.8-flash", "gemini-3.8-pro", "gemini-2.5-flash", "gemini-1.5-flash"]:
             if fallback not in candidate_models:
                 candidate_models.append(fallback)
 
